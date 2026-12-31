@@ -1,14 +1,20 @@
 import SwiftUI
 
-/// The Learn tab: every lesson, grouped by topic, with progress.
+/// The Learn tab: the weekly challenge, every lesson by topic, and golden hour alerts.
 struct LearnView: View {
-    /// Called when the user chooses to practise a lesson in the camera.
-    var onPractice: (Lesson) -> Void
+    /// Called when the user chooses to shoot for a lesson or challenge.
+    var onStart: (Brief, CompositionGuide, Preset) -> Void
     @EnvironmentObject private var progress: LessonProgress
+    @EnvironmentObject private var challenges: ChallengeStore
+    @EnvironmentObject private var goldenHour: GoldenHourAlerts
 
     var body: some View {
         NavigationStack {
             List {
+                Section("This week's challenge") {
+                    challengeCard
+                }
+
                 Section {
                     progressSummary
                 }
@@ -29,12 +35,68 @@ struct LearnView: View {
                         }
                     }
                 }
+
+                Section {
+                    Toggle("Golden hour alerts", isOn: Binding(get: { goldenHour.isEnabled },
+                                                                set: { goldenHour.setEnabled($0) }))
+                    if let next = goldenHour.nextGoldenHour {
+                        LabeledContent("Next golden hour",
+                                       value: next.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
+                    }
+                    if let problem = goldenHour.problem {
+                        Text(problem)
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
+                } header: {
+                    Text("Light")
+                } footer: {
+                    Text("A notification an hour before sunset where you are. Your location stays on this phone.")
+                }
             }
             .navigationTitle("Learn")
             .navigationDestination(for: Lesson.self) { lesson in
-                LessonDetailView(lesson: lesson) { onPractice(lesson) }
+                LessonDetailView(lesson: lesson) {
+                    onStart(Brief(title: lesson.title, prompt: lesson.prompt, lessonID: lesson.id),
+                            lesson.guide, lesson.preset)
+                }
             }
         }
+    }
+
+    private var challengeCard: some View {
+        let challenge = challenges.current
+        let done = min(challenges.shotsThisWeek, challenge.target)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(challenge.title).font(.title3.bold())
+                Spacer()
+                if challenges.streak > 0 {
+                    Label("\(challenges.streak) week streak", systemImage: "flame.fill")
+                        .font(.caption.bold())
+                        .foregroundStyle(.orange)
+                }
+            }
+            Text(challenge.brief)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            ProgressView(value: Double(done), total: Double(challenge.target))
+            Text(challenges.isCurrentComplete
+                 ? "Complete. A new challenge arrives on Monday."
+                 : "\(done) of \(challenge.target) photos")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Button {
+                onStart(Brief(title: challenge.title, prompt: challenge.prompt, lessonID: nil, isChallenge: true),
+                        challenge.guide, challenge.preset)
+            } label: {
+                Label(challenges.isCurrentComplete ? "Shoot more" : "Shoot for the challenge", systemImage: "camera")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .foregroundStyle(.black)
+        }
+        .padding(.vertical, 4)
     }
 
     private var progressSummary: some View {

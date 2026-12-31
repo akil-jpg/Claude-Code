@@ -1,17 +1,22 @@
 # Atelier
 
 An iPhone camera app that helps people make more deliberate, artful photographs
-through **presets**, **composition guides** and short **lessons**, built on RAW capture.
+through **presets**, **composition guides**, live **coaching** and short **lessons**,
+built on RAW capture.
 
 ## What is here
 
 | Area | Files | What it does |
 | --- | --- | --- |
-| RAW camera | `Atelier/Camera/CameraService.swift` | AVFoundation session on the wide camera. Captures Bayer RAW (DNG), Apple ProRAW on Pro models, or HEIF. Tap to focus and expose. |
-| Developing | `Atelier/Camera/Developer.swift` | Renders the DNG through `CIRAWFilter` with the chosen preset. The developed HEIF and the untouched DNG are saved to Photos as one RAW + rendered asset. |
-| Presets | `Atelier/Presets/Preset.swift` | A look = live exposure compensation + a develop recipe (warmth, contrast, saturation, vignette). |
-| Guides | `Atelier/Guides/CompositionGuide.swift` | Rule of thirds, golden grid, golden spiral, diagonals, centre cross, drawn over the viewfinder. |
-| Learn tab | `Atelier/Lessons/`, `Atelier/RootView.swift` | A dedicated lessons space: eleven lessons grouped into Composition, Light, Tone & Mood and Camera Craft, with progress that persists between launches. "Practise in Camera" switches to the camera with the matching guide, preset and a coaching prompt; taking a photo ticks the lesson off. |
+| RAW camera | `Atelier/Camera/CameraService.swift` | Captures Bayer RAW (DNG), Apple ProRAW on Pro models, or HEIF. Back lenses (ultra-wide, wide, tele) and front camera, pinch zoom, tap to focus, self-timer, aspect ratios. Volume buttons and Camera Control fire the shutter while the app is open. |
+| Live preview | `Camera/CameraPreview.swift`, `Presets/Look.swift` | The viewfinder is rendered through the same recipe code as the final photo, so the preset look is visible before shooting. |
+| Manual controls | `Camera/ManualControlsView.swift` | Shutter speed, ISO, white balance and manual focus with focus peaking. |
+| Exposure aids | `Camera/Readouts.swift`, `Camera/LevelMonitor.swift` | Live histogram, highlight warning stripes and a level line. |
+| Composition coach | `Coaching/CompositionAnalyzer.swift` | On-device Vision finds the subject and suggests where to move it for the active guide. After each shot it writes a short critique (placement, level, exposure). |
+| Presets | `Atelier/Presets/` | Six built-in looks plus custom presets, shareable by link or QR code (`atelier://preset?...`). |
+| Guides | `Atelier/Guides/CompositionGuide.swift` | Rule of thirds, golden grid, golden spiral, diagonals, centre cross. |
+| Gallery | `Atelier/Gallery/` | Every capture is kept in the app. Change the look (re-developed from the RAW), crop, straighten, read feedback, export a copy to Photos. |
+| Learn tab | `Atelier/Lessons/` | Eleven lessons by topic with progress, a weekly challenge with streaks, and golden hour alerts an hour before local sunset. |
 
 ## Running it
 
@@ -20,9 +25,15 @@ through **presets**, **composition guides** and short **lessons**, built on RAW 
    Change the bundle identifier from `com.example.Atelier` to your own.
 3. Run on a real iPhone (iOS 17+). The Simulator has no camera.
 
-## Known limits of this first version
+## Known limits
 
-- The viewfinder shows a preset's exposure change live, but colour, contrast and
-  vignette are applied when the photo is developed, not in the preview.
-- Back wide camera only; no lens switching, zoom or manual shutter/ISO yet.
-- No in-app gallery or editing; photos go straight to the Photos library.
+- Not yet compiled or run on a device; written without access to Xcode.
+- Launching from the Lock Screen or from Camera Control while locked is not
+  included. It needs a separate capture-extension target, best added in Xcode.
+- Originals are kept in the app's Documents folder as well as in Photos. RAW
+  files are large (roughly 25-75 MB each), so the gallery will need a storage
+  management option.
+- The viewfinder look is drawn on the CPU-facing CGImage path for simplicity; a
+  Metal view would be more efficient if frame rate is a problem on older phones.
+- Photo feedback is rule-based (subject position, tilt, clipping), not a full
+  aesthetic critique.

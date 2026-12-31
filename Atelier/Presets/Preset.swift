@@ -1,8 +1,8 @@
 import Foundation
 
-/// How a capture is rendered after the shutter. Applied to the RAW data,
-/// so the original DNG is never altered.
-struct DevelopRecipe: Hashable {
+/// How a capture is rendered. Applied to the RAW data, so the original DNG
+/// is never altered.
+struct DevelopRecipe: Codable, Hashable {
     /// Shift in kelvin. Positive is warmer.
     var warmth: Float = 0
     /// 1 is neutral.
@@ -14,13 +14,15 @@ struct DevelopRecipe: Hashable {
 }
 
 /// A look: an in-camera exposure choice plus a develop recipe.
-struct Preset: Identifiable, Hashable {
-    let id: String
-    let name: String
-    let note: String
-    /// Exposure compensation in stops, applied live in the viewfinder.
+struct Preset: Identifiable, Codable, Hashable {
+    var id: String
+    var name: String
+    var note: String
+    /// Exposure compensation in stops, applied while shooting.
     var exposureBias: Float = 0
     var recipe = DevelopRecipe()
+    /// Made by the user rather than shipped with the app.
+    var isCustom = false
 
     static let natural = Preset(id: "natural", name: "Natural",
                                 note: "A faithful render. Start here.")
@@ -49,5 +51,5 @@ struct Preset: Identifiable, Hashable {
                                   note: "Soft contrast, quiet colour.",
                                   recipe: DevelopRecipe(warmth: 300, contrast: 0.92, saturation: 0.75, vignette: 0.4))
 
-    static let all: [Preset] = [.natural, .goldenHour, .noir, .lowKey, .highKey, .mutedFilm]
+    static let builtIn: [Preset] = [.natural, .goldenHour, .noir, .lowKey, .highKey, .mutedFilm]
 }
