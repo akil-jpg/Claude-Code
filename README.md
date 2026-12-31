@@ -11,7 +11,7 @@ through **presets**, **composition guides** and short **lessons**, built on RAW 
 | Developing | `Atelier/Camera/Developer.swift` | Renders the DNG through `CIRAWFilter` with the chosen preset. The developed HEIF and the untouched DNG are saved to Photos as one RAW + rendered asset. |
 | Presets | `Atelier/Presets/Preset.swift` | A look = live exposure compensation + a develop recipe (warmth, contrast, saturation, vignette). |
 | Guides | `Atelier/Guides/CompositionGuide.swift` | Rule of thirds, golden grid, golden spiral, diagonals, centre cross, drawn over the viewfinder. |
-| Lessons | `Atelier/Lessons/` | Six lessons. "Practise in Camera" sets the matching guide and preset and shows a coaching prompt on the viewfinder. |
+| Learn tab | `Atelier/Lessons/`, `Atelier/RootView.swift` | A dedicated lessons space: eleven lessons grouped into Composition, Light, Tone & Mood and Camera Craft, with progress that persists between launches. "Practise in Camera" switches to the camera with the matching guide, preset and a coaching prompt; taking a photo ticks the lesson off. |
 
 ## Running it
 

@@ -4,7 +4,7 @@ import SwiftUI
 struct AtelierApp: App {
     var body: some Scene {
         WindowGroup {
-            CameraView()
+            RootView()
                 .preferredColorScheme(.dark)
         }
     }

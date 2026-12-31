@@ -3,10 +3,11 @@ import UIKit
 
 struct CameraView: View {
     @StateObject private var camera = CameraService()
-    @State private var guide: CompositionGuide = .thirds
-    @State private var preset: Preset = .natural
-    @State private var practising: Lesson?
-    @State private var showLessons = false
+    @Binding var guide: CompositionGuide
+    @Binding var preset: Preset
+    /// The lesson being practised, set from the Learn tab.
+    @Binding var practising: Lesson?
+    @EnvironmentObject private var progress: LessonProgress
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -31,19 +32,16 @@ struct CameraView: View {
                 }
             }
         }
-        .onAppear { camera.start() }
+        .onAppear {
+            camera.start()
+            camera.setExposureBias(preset.exposureBias)
+        }
+        .onDisappear { camera.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { camera.start() } else if phase == .background { camera.stop() }
         }
         .onChange(of: preset) { _, newValue in
             camera.setExposureBias(newValue.exposureBias)
-        }
-        .sheet(isPresented: $showLessons) {
-            LessonsView { lesson in
-                guide = lesson.guide
-                preset = lesson.preset
-                practising = lesson
-            }
         }
         .alert("Atelier",
                isPresented: Binding(get: { camera.message != nil },
@@ -89,15 +87,6 @@ struct CameraView: View {
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel("Composition guide")
-
-            Button {
-                showLessons = true
-            } label: {
-                Image(systemName: "book")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Lessons")
         }
         .tint(.white)
         .padding(.horizontal)
@@ -177,6 +166,7 @@ struct CameraView: View {
 
             Button {
                 camera.capture(with: preset)
+                if let lesson = practising { progress.markPractised(lesson.id) }
             } label: {
                 ZStack {
                     Circle().stroke(.white, lineWidth: 4).frame(width: 74, height: 74)
